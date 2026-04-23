@@ -1,0 +1,21 @@
+.submitButton {
+    background-color: green;
+    color: white;
+    padding: 8px;
+    border: 1px solid white;
+    border-radius: 10px;
+  }
+.closeButton {
+  background-color: red;
+  color: white;
+  padding: 8px;
+  border: 1px solid white;
+  border-radius: 10px;
+  margin-left: 10px;
+}
+.addBuuton{
+   border: "1px solid white";
+   color: "white";
+   padding: "3px";
+   font-size: "12px";
+}
