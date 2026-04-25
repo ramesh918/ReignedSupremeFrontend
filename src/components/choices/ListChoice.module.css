@@ -1,0 +1,75 @@
+.tableHeader {
+  background-color: #0d0a3a;
+  color: #a5b4fc !important;
+  font-weight: 600 !important;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-family: Inter, Arial, sans-serif;
+  padding: 10px 12px !important;
+  font-size: 12px !important;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(165, 180, 252, 0.2) !important;
+}
+
+.tableRow {
+  font-family: Inter, Arial, sans-serif;
+  transition: background 0.15s ease;
+}
+
+.tableRow:hover {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+.tableRow:nth-of-type(odd) {
+  background-color: #0d0a3a;
+}
+
+.tableRow:nth-of-type(even) {
+  background-color: #100d44;
+}
+
+.tableCell {
+  font-family: Inter, Arial, sans-serif;
+  color: #cbd5e1 !important;
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  vertical-align: middle;
+}
+
+.filterInput {
+  width: 100%;
+  padding: 4px 8px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  color: #e2e8f0;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.filterInput::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.filterInput:focus {
+  border-color: rgba(165, 180, 252, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sortArrows {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sortArrow {
+  display: block;
+  line-height: 0.5;
+}
