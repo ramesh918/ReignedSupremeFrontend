@@ -1,10 +1,11 @@
-import { FC, useRef } from "react";
+import { FC, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Modal from "@mui/material/Modal";
 import Form, { FormHandle } from "../UI/Form";
 import Input from "../UI/Input";
 import Button from "../UI/Button";
+import { FormControl, InputLabel, Select, MenuItem, SelectChangeEvent } from "@mui/material";
 import axios from "axios";
 import { useSelector } from "react-redux";
 import buttonStyles from "../UI/Button.module.css";
@@ -50,6 +51,13 @@ const AddHabitModal: FC<AddHabitProp> = ({
   const handleClose = () => closePopup();
 
   const customRef = useRef<FormHandle>(null);
+  const [category, setCategory] = useState<'important' | 'urgent' | 'urgent_important'>('important');
+
+  const convertToISO = (dateTimeString: string) => {
+    if (!dateTimeString) return "";
+    const [date, time] = dateTimeString.split('T');
+    return `${date}T${time}:00.000Z`;
+  };
 
   const addMinutesToDateTime = (
     dateTime: string,
@@ -71,6 +79,8 @@ const AddHabitModal: FC<AddHabitProp> = ({
       plannedPeriodInMinutes: number;
       isDone: boolean;
       location: string;
+      productionCare: string;
+      category: string;
     };
     extractedData.weeklyGoalId = weeklyGoalId;
     extractedData.isDone = false;
@@ -82,6 +92,13 @@ const AddHabitModal: FC<AddHabitProp> = ({
       extractedData.startTime,
       extractedData.plannedPeriodInMinutes
     );
+    extractedData.startTime = convertToISO(extractedData.startTime);
+    extractedData.endTime = convertToISO(extractedData.endTime);
+    const productionCareArray = extractedData.productionCare
+      ? extractedData.productionCare.split(',').map(item => item.trim()).filter(item => item)
+      : [];
+    extractedData.productionCare = productionCareArray as any;
+    extractedData.category = category;
     console.log(extractedData);
 
     try {
@@ -147,6 +164,25 @@ const AddHabitModal: FC<AddHabitProp> = ({
           />
           <Input type="text" label="location" id="location" />
           <Input type="datetime-local" label="StartTime" id="startTime" />
+          <FormControl fullWidth sx={{ mb: 2 }}>
+            <InputLabel>Category</InputLabel>
+            <Select
+              name="category"
+              value={category}
+              onChange={(e: SelectChangeEvent) => setCategory(e.target.value as any)}
+              label="Category"
+            >
+              <MenuItem value="important">🔵 Important</MenuItem>
+              <MenuItem value="urgent">🟠 Urgent</MenuItem>
+              <MenuItem value="urgent_important">🔴 Urgent & Important</MenuItem>
+            </Select>
+          </FormControl>
+          <input type="hidden" name="category" value={category} />
+          <Input
+            type="text"
+            label="Production Care (comma-separated)"
+            id="productionCare"
+          />
           <p>
             <p>
               <Button className={buttonStyles.submitButton}>Submit</Button>

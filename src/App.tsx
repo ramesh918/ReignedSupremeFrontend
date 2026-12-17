@@ -11,10 +11,13 @@ import { useSelector } from "react-redux";
 import ListObservation from "./components/observations/ListObservation";
 import ListExpenses from "./components/expenses/ListExpenses";
 import BudgetOverview from "./components/budget/BudgetOverview";
-import ListStocks from "./components/stocks/ListStocks";
+import PatternsPage from "./components/patterns/PatternsPage";
 import JournalPage from "./components/journal/JournalPage";
+import KantakaSodhanaPage from "./components/kantakaSodhana/KantakaSodhanaPage";
 import NetworkPage from "./components/network/NetworkPage";
 import LearningPage from "./components/learning/LearningPage";
+import ThreatsPage from "./components/threats/ThreatsPage";
+import IdeasPage from "./components/ideas/IdeasPage";
 import LifeDashboard from "./components/dashboard/LifeDashboard";
 
 interface AuthState{
@@ -43,10 +46,13 @@ function App() {
           <Route path="/habits/:id" element={isAuthenticated ? <ListHabits/> : <ReferneceBooks/>} />
           <Route path="/expenses" element={isAuthenticated ? <ListExpenses/> : <ReferneceBooks/>} />
           <Route path="/budget" element={isAuthenticated ? <BudgetOverview/> : <ReferneceBooks/>} />
-          <Route path="/stocks" element={isAuthenticated ? <ListStocks/> : <ReferneceBooks/>} />
+          <Route path="/patterns" element={isAuthenticated ? <PatternsPage/> : <ReferneceBooks/>} />
           <Route path="/journal" element={isAuthenticated ? <JournalPage/> : <ReferneceBooks/>} />
           <Route path="/network" element={isAuthenticated ? <NetworkPage/> : <ReferneceBooks/>} />
           <Route path="/learning" element={isAuthenticated ? <LearningPage/> : <ReferneceBooks/>} />
+          <Route path="/kantaka-sodhana" element={isAuthenticated ? <KantakaSodhanaPage/> : <ReferneceBooks/>} />
+          <Route path="/threats" element={isAuthenticated ? <ThreatsPage/> : <ReferneceBooks/>} />
+          <Route path="/ideas" element={isAuthenticated ? <IdeasPage/> : <ReferneceBooks/>} />
         </Routes>
        </Container>
    </Router>

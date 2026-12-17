@@ -127,7 +127,7 @@ const AddMonthlyGoalModal: FC<AddMonthlyGoalProp> = ({
     }
   }
 
-  const handleGoalChange = (event: SelectChangeEvent<{ value: unknown }>) => {
+  const handleGoalChange = (event: SelectChangeEvent<string>) => {
     setSelectedGoal(event.target.value as string);
   };
 

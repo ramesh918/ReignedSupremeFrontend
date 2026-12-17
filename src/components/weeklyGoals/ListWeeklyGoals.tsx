@@ -50,6 +50,7 @@ type weeklyGoalType = {
   monthlyGoalId: string;
   status: string;
   _id: string;
+  productivity: string;
 };
 
 // ✅ moved API calls outside component
@@ -124,6 +125,7 @@ const ListWeeklyGoals = () => {
     startDate: "2024-01-01T00:00:00Z",
     targetDate: "2024-12-31T00:00:00Z",
     status: "Done",
+    productivity: "0%",
   });
 
   const token = useSelector<{ auth: AuthState }, AuthState["token"]>(

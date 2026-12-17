@@ -178,11 +178,11 @@ const Header: React.FC = () => {
               Budget
             </NavLink>
             <NavLink
-              to="/stocks"
-              className={`nav-link ${activePage === "/stocks" ? "active" : ""}`}
-              onClick={() => handleNavLinkClick("/stocks")}
+              to="/patterns"
+              className={`nav-link ${activePage === "/patterns" ? "active" : ""}`}
+              onClick={() => handleNavLinkClick("/patterns")}
             >
-              Stocks
+              Patterns
             </NavLink>
             <NavLink
               to="/journal"
@@ -204,6 +204,20 @@ const Header: React.FC = () => {
               onClick={() => handleNavLinkClick("/learning")}
             >
               Learning
+            </NavLink>
+            <NavLink
+              to="/threats"
+              className={`nav-link ${activePage === "/threats" ? "active" : ""}`}
+              onClick={() => handleNavLinkClick("/threats")}
+            >
+              Threats
+            </NavLink>
+            <NavLink
+              to="/ideas"
+              className={`nav-link ${activePage === "/ideas" ? "active" : ""}`}
+              onClick={() => handleNavLinkClick("/ideas")}
+            >
+              Ideas
             </NavLink>
             <div className="nav-divider" />
             <button className="signout-btn" onClick={handleSignOutOpen}>

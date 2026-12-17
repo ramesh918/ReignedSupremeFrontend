@@ -45,6 +45,7 @@ const AddRecurringHabitModal:FC<AddMonthlyGoalProp> = ({
     endDate: "",
     location: "",
     recurrenceType: "daily",
+    productionCare: "",
   });
 
   const token = useSelector<{ auth: AuthState }, AuthState["token"]>(
@@ -58,16 +59,20 @@ const AddRecurringHabitModal:FC<AddMonthlyGoalProp> = ({
 
   const handleSubmit = async () => {
     try {
+      const dataToSubmit = {
+        ...formData,
+        productivity: 0,
+        productionCare: formData.productionCare
+          ? formData.productionCare.split(',').map(item => item.trim()).filter(item => item)
+          : [],
+      };
       const response = await fetch("http://localhost:3000/habitsRecurring", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `${token}`,
         },
-        body: JSON.stringify({
-          ...formData,
-          productivity: 0, // Default value
-        }),
+        body: JSON.stringify(dataToSubmit),
       });
 
       if (response.ok) {
@@ -167,6 +172,14 @@ const AddRecurringHabitModal:FC<AddMonthlyGoalProp> = ({
           label="Location"
           name="location"
           value={formData.location}
+          onChange={handleChange}
+          fullWidth
+          margin="normal"
+        />
+        <TextField
+          label="Production Care (comma-separated)"
+          name="productionCare"
+          value={formData.productionCare}
           onChange={handleChange}
           fullWidth
           margin="normal"

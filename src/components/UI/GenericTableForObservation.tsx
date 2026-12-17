@@ -40,7 +40,7 @@ const GenericCardsForObservation: React.FC<Props> = ({ data, updateFunction, del
     (key) => !key.toLowerCase().includes('id') && key.toLowerCase() !== '__v'
   );
 
-  const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement>, header: string) => {
+  const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, header: string) => {
     setFilters({
       ...filters,
       [header]: e.target.value,
@@ -125,8 +125,8 @@ const GenericCardsForObservation: React.FC<Props> = ({ data, updateFunction, del
                     <strong>{toTitleCase(header)}:</strong>{' '}
                     {Array.isArray(item[header]) ? (
                       <ul>
-                        {item[header].map((value, index) => (
-                          <li key={index}>{value.toString()}</li>
+                        {item[header].map((value: unknown, index: number) => (
+                          <li key={index}>{String(value)}</li>
                         ))}
                       </ul>
                     ) : header.toLowerCase().includes('time') ? (

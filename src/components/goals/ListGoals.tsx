@@ -45,6 +45,7 @@ interface ExistingGoal {
   targetDate: string;
   choiceId: string;
   status: string;
+  productivity: string;
 }
 
 const ListGoals = () => {
@@ -77,7 +78,8 @@ const ListGoals = () => {
     description: "Read one book each month",
     startDate: "2024-01-01T00:00:00Z",
     targetDate: "2024-12-31T00:00:00Z",
-    status: "ToDo"
+    status: "ToDo",
+    productivity: "0%",
   });
   const dispatch = useDispatch();
   const token = useSelector<{ auth: AuthState }, AuthState["token"]>(
@@ -189,7 +191,7 @@ const ListGoals = () => {
     setGoalId(id);
     setopenDeleteGoal(true);
   };
-  const handleChoiceChange = (event: SelectChangeEvent<{ value: unknown }>) => {
+  const handleChoiceChange = (event: SelectChangeEvent<string>) => {
     const choice = event.target.value as string;
     setSelectedChoice(choice);
     getList(choice as string);
@@ -277,7 +279,7 @@ const ListGoals = () => {
             "&:hover": { border: "1px solid #a78bfa", backgroundColor: "rgba(167,139,250,0.08)" },
           }}
         >
-          Plan 3 Months
+          Initialize Plan
         </Button>
       </div>
       <Note description={goalDescription} />

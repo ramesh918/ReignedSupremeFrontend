@@ -109,8 +109,8 @@ const GenericTable: React.FC<Props> = ({ data, updateFunction, deleteFunction })
                 <TableCell key={header} className={styles.tableCell}>
                 {Array.isArray(item[header]) ? (
                   <div>
-                    {item[header].map((value, index) => (
-                      <li key={index}>{value.toString()}</li>
+                    {item[header].map((value: unknown, index: number) => (
+                      <li key={index}>{String(value)}</li>
                     ))}
                   </div>
                 ) : (

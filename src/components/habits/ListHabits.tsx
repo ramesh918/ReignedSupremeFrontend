@@ -23,7 +23,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import AddHabitModal from "./AddHabit";
 import FailureModel from "../alerts/Failure";
 import { RootState } from "../../store";
-import GenericTable from "../UI/GenericTable";
+import HabitsCardView from "./HabitsCardView";
 import ProductivityModal from "./Productivity";
 import TodayHabitModal from "./TodayHabits";
 // import styles from "../UI/Button.module.css"
@@ -167,7 +167,7 @@ const ListHabits = () => {
 
   }
 
-  const getTodayHabits =  async(date:string) => {
+  const getTodayHabits =  async(date:string, preserveOrder = false) => {
 
     try {
       const response = await fetch(
@@ -181,10 +181,20 @@ const ListHabits = () => {
       );
       const dataOfToday = await response.json();
       if (response.status === 201 || response.status === 200) {
-        
-        setListOfHabits(dataOfToday);  
-    
-       
+        if (preserveOrder) {
+          setListOfHabits((prevHabits) => {
+            if (prevHabits.length === 0) return dataOfToday;
+            const dataMap = new Map<string, existingHabit>(dataOfToday.map((h: existingHabit) => [h._id, h]));
+            const ordered = prevHabits
+              .filter((h) => dataMap.has(h._id))
+              .map((h) => dataMap.get(h._id)!);
+            const existingIds = new Set(prevHabits.map((h) => h._id));
+            const newHabits = dataOfToday.filter((h: existingHabit) => !existingIds.has(h._id));
+            return [...ordered, ...newHabits];
+          });
+        } else {
+          setListOfHabits(dataOfToday);
+        }
       }
     } catch (error) {
       console.error("getting today Habits filed", error);
@@ -194,12 +204,12 @@ const ListHabits = () => {
   
 
   const getList = async (id: string) => {
-    
+
       if (isTodayUpdating === false) {
         listByWeeklyGoalId(id);
       }
       else{
-        getTodayHabits(seletedDate)
+        getTodayHabits(seletedDate, true)
       }
   };
 
@@ -318,7 +328,7 @@ const ListHabits = () => {
     setOpenDeleteHabit(true);
   };
   const handleWeeklyGoalChange = (
-    event: SelectChangeEvent<{ value: unknown }>
+    event: SelectChangeEvent<string>
   ) => {
     const weeklyGoalId = event.target.value as string;
     setSelectedWeeklyGoal(weeklyGoalId);
@@ -440,7 +450,7 @@ const ListHabits = () => {
         );
       })()}
 
-      <GenericTable data={listOfHabits} updateFunction={handleUpdateHabit} deleteFunction={handleDeleteHabit}/>
+      <HabitsCardView data={listOfHabits} updateFunction={handleUpdateHabit} deleteFunction={handleDeleteHabit}/>
 
       {openAddHabit &&
         ReactDOM.createPortal(

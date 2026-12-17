@@ -9,7 +9,7 @@ import axios from "axios";
 import { useSelector } from "react-redux";
 import buttonStyles from "../UI/Button.module.css";
 import moment from "moment";
-import Select from "@mui/material/Select";
+import Select, { SelectChangeEvent } from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
@@ -84,10 +84,10 @@ const UpdateMonthlyGoalModal: FC<UpdateMonthlyProp> = ({
     }));
   };
 
-  const handleSelectChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSelectChange = (e: SelectChangeEvent<string>) => {
     setFormValues((prevValues) => ({
       ...prevValues,
-      status: e.target.value as string,
+      status: e.target.value,
     }));
   };
 

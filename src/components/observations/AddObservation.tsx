@@ -69,17 +69,17 @@ const AddObservationModal: FC<AddObservationProp> = ({
   };
 
 
-  function transformObject(obj) {
-    const transformed = { observation: '', actionPlan: [] };
-  
+  function transformObject(obj: Record<string, unknown>) {
+    const transformed: { observation: string; actionPlan: string[] } = { observation: '', actionPlan: [] };
+
     for (const key in obj) {
-      if (key === 'observation') {
-        transformed.observation = obj[key];
-      } else if (key.startsWith('actionId-')) {
-        transformed.actionPlan.push(obj[key]);
+      if (key === 'observation' && typeof obj[key] === 'string') {
+        transformed.observation = obj[key] as string;
+      } else if (key.startsWith('actionId-') && typeof obj[key] === 'string') {
+        transformed.actionPlan.push(obj[key] as string);
       }
     }
-  
+
     return transformed;
   }
 

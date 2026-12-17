@@ -22,6 +22,7 @@ import FailureModel from "../alerts/Failure";
 import { RootState } from "../../store/index";
 import GenericTableNav from "../UI/GenericTableNav";
 import AddRecurringHabitModal from "./AddRecurringHabitModal";
+import NextMonthPlanModal from "./NextMonthPlanModal";
 const monthlyGoalsDescription = (
   <p>
     <b>MonthlyGoal: </b> A specific measurable objective set to be achieved
@@ -44,6 +45,7 @@ type monthlyGoalType = {
   goalId: string;
   status: string;
   _id: string;
+  productivity: string;
 };
 
 const ListMonthlyGoals = () => {
@@ -70,13 +72,14 @@ const ListMonthlyGoals = () => {
 
 
   const [openRecurringHabitModal, setOpenRecurringHabitModal] = useState(false);
-
-  const handleOpenRecurringHabitModal = () => {
-    setOpenRecurringHabitModal(true);
-  };
+  const [openNextMonthPlan, setOpenNextMonthPlan] = useState(false);
 
   const handleCloseRecurringHabitModal = () => {
     setOpenRecurringHabitModal(false);
+  };
+
+  const handleCloseNextMonthPlan = () => {
+    setOpenNextMonthPlan(false);
   };
 
 
@@ -89,7 +92,8 @@ const ListMonthlyGoals = () => {
       description: "Read one book each month",
       startDate: "2024-01-01T00:00:00Z",
       targetDate: "2024-12-31T00:00:00Z",
-      status: "Done"
+      status: "Done",
+      productivity: "0%",
     }
   );
   const token = useSelector<{ auth: AuthState }, AuthState["token"]>(
@@ -164,7 +168,7 @@ const ListMonthlyGoals = () => {
     setOpenAddMonthlyGoal(false);
   };
 
-  const handleGoalChange = (event: SelectChangeEvent<{ value: string }>) => {
+  const handleGoalChange = (event: SelectChangeEvent<string>) => {
     const goal = event.target.value as string;
     setSelectedGoal(goal);
     getListOfMonthlyGoals(goal);
@@ -259,6 +263,19 @@ const ListMonthlyGoals = () => {
         >
           + Add Monthly Goal
         </Button>
+        <Button
+          onClick={() => setOpenNextMonthPlan(true)}
+          sx={{
+            color: "rgba(255,255,255,0.7)",
+            border: "1px solid rgba(255,255,255,0.15)",
+            fontSize: "13px",
+            fontWeight: 500,
+            px: 2,
+            "&:hover": { border: "1px solid rgba(255,255,255,0.35)", backgroundColor: "rgba(255,255,255,0.05)" },
+          }}
+        >
+          📅 Next Month Plan
+        </Button>
       </div>
 
       <Note description={monthlyGoalsDescription} />
@@ -333,6 +350,19 @@ const ListMonthlyGoals = () => {
             monthlyGoals={listOfMonthlyGoals}
             onSuccess={handleSuccess}
             onFailure={handleFailure}
+          />,
+          document.getElementById("modal") as HTMLElement
+        )}
+
+      {openNextMonthPlan &&
+        ReactDOM.createPortal(
+          <NextMonthPlanModal
+            isOpen={openNextMonthPlan}
+            closePopup={handleCloseNextMonthPlan}
+            monthlyGoals={listOfMonthlyGoals}
+            onSuccess={handleSuccess}
+            onFailure={handleFailure}
+            onPlanCreated={() => getListOfMonthlyGoals(selectedGoal)}
           />,
           document.getElementById("modal") as HTMLElement
         )}
