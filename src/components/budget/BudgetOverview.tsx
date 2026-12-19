@@ -9,10 +9,12 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import DownloadIcon from "@mui/icons-material/Download";
 import { useSelector } from "react-redux";
 import moment from "moment";
 import AddEditBudgetItem from "./AddEditBudgetItem";
 import ManageIncome from "./ManageIncome";
+import ManageMoneyWithMe from "./ManageMoneyWithMe";
 import DeleteConfirmation from "../alerts/DeleteConfirmation";
 import SuccessModel from "../alerts/Success";
 import FailureModel from "../alerts/Failure";
@@ -36,12 +38,20 @@ export interface IncomeSource {
   amount: number;
 }
 
+export interface MoneyWithMeEntry {
+  _id?: string;
+  location: string;
+  amount: number;
+  date: string;
+}
+
 export interface BudgetDoc {
   _id?: string;
   month: string;
   salary: number;
   items: BudgetItem[];
   income: IncomeSource[];
+  moneyWithMe: MoneyWithMeEntry[];
 }
 
 const CATEGORY_CONFIG = [
@@ -64,7 +74,7 @@ const STATUS_CYCLE: Record<BudgetItem["status"], BudgetItem["status"]> = {
   done: "not_done",
 };
 
-const fmt = (n: number) => (n >= 0 ? `₹${n.toLocaleString("en-IN")}` : "—");
+const fmt = (n: number) => (n < 0 ? `-₹${Math.abs(n).toLocaleString("en-IN")}` : `₹${n.toLocaleString("en-IN")}`);
 
 const cellSx = {
   color: "rgba(255,255,255,0.85)",
@@ -92,6 +102,7 @@ const BudgetOverview = () => {
   const [editingItem, setEditingItem] = useState<BudgetItem | null>(null);
   const [editingCategory, setEditingCategory] = useState<BudgetItem["category"]>("bill");
   const [openIncome, setOpenIncome] = useState(false);
+  const [openMoneyWithMe, setOpenMoneyWithMe] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [deletingItemId, setDeletingItemId] = useState("");
   const [openCopyConfirm, setOpenCopyConfirm] = useState(false);
@@ -145,6 +156,29 @@ const BudgetOverview = () => {
     setOpenDelete(false);
   };
 
+  const handleExport = async () => {
+    try {
+      const res = await fetch(`http://localhost:3000/budgets/export?month=${month}`, {
+        headers: { Authorization: `${token}` },
+      });
+      if (!res.ok) {
+        setIsFailure(true); setFailureMsg("Failed to export budget");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `budget-${month}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      setIsFailure(true); setFailureMsg("An error occurred while exporting");
+    }
+  };
+
   const handleCopyFrom = async () => {
     const prevMonth = moment(month, "YYYY-MM").subtract(1, "month").format("YYYY-MM");
     try {
@@ -175,6 +209,8 @@ const BudgetOverview = () => {
   const paidPct       = totalExpected > 0 ? Math.min((totalActual / totalExpected) * 100, 100) : 0;
   const doneCount     = items.filter((i) => i.status === "done").length;
   const prevMonth     = moment(month, "YYYY-MM").subtract(1, "month").format("YYYY-MM");
+  const moneyWithMe   = budget?.moneyWithMe ?? [];
+  const totalMoneyWithMe = moneyWithMe.reduce((s, e) => s + e.amount, 0);
 
   return (
     <Box>
@@ -204,6 +240,16 @@ const BudgetOverview = () => {
             Copy from {prevMonth}
           </Button>
         </Tooltip>
+        <Button
+          startIcon={<DownloadIcon />}
+          onClick={handleExport}
+          sx={{
+            color: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.15)", fontSize: "13px",
+            "&:hover": { border: "1px solid rgba(255,255,255,0.35)", backgroundColor: "rgba(255,255,255,0.05)" },
+          }}
+        >
+          Download Excel
+        </Button>
       </Box>
 
       {/* ── Summary Card ── */}
@@ -374,7 +420,7 @@ const BudgetOverview = () => {
                               <TableCell sx={{ ...cellSx, textAlign: "right", color: item.actualAmount > 0 ? "#4ade80" : "rgba(255,255,255,0.25)" }}>
                                 {fmt(item.actualAmount)}
                               </TableCell>
-                              <TableCell sx={{ ...cellSx, textAlign: "right", color: remaining > 0 ? "#fbbf24" : "rgba(255,255,255,0.25)" }}>
+                              <TableCell sx={{ ...cellSx, textAlign: "right", color: remaining > 0 ? "#fbbf24" : remaining < 0 ? "#f87171" : "rgba(255,255,255,0.25)" }}>
                                 {fmt(remaining)}
                               </TableCell>
                               <TableCell sx={cellSx}>
@@ -442,6 +488,47 @@ const BudgetOverview = () => {
         );
       })}
 
+      {/* ── Money With Me Section ── */}
+      <Paper sx={{ backgroundColor: "#12094f", p: 2, mb: 2.5, borderRadius: 2 }}>
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
+          <Typography sx={{ color: "rgba(255,255,255,0.4)", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+            Money With Me
+          </Typography>
+          <Button
+            size="small"
+            onClick={() => setOpenMoneyWithMe(true)}
+            sx={{ color: "#a78bfa", fontSize: 12, minWidth: 0, "&:hover": { backgroundColor: "rgba(167,139,250,0.08)" } }}
+          >
+            Edit
+          </Button>
+        </Box>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
+          {moneyWithMe.map((entry) => (
+            <Box key={entry._id ?? entry.location}>
+              <Typography sx={{ color: "rgba(255,255,255,0.35)", fontSize: 11 }}>
+                {entry.location} · {moment(entry.date).format("DD MMM YYYY")}
+              </Typography>
+              <Typography sx={{ color: "rgba(255,255,255,0.85)", fontWeight: 600, fontSize: 15 }}>
+                {entry.amount > 0 ? `₹${entry.amount.toLocaleString("en-IN")}` : "—"}
+              </Typography>
+            </Box>
+          ))}
+          {moneyWithMe.length === 0 && (
+            <Typography sx={{ color: "rgba(255,255,255,0.25)", fontSize: 13 }}>
+              No money-with-me entries yet. Click Edit to add.
+            </Typography>
+          )}
+        </Box>
+        {totalMoneyWithMe > 0 && (
+          <Box sx={{ mt: 1.5, pt: 1.5, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+            <Typography sx={{ color: "rgba(255,255,255,0.35)", fontSize: 11 }}>Total Money With Me</Typography>
+            <Typography sx={{ color: "#a78bfa", fontWeight: 700, fontSize: 15 }}>
+              ₹{totalMoneyWithMe.toLocaleString("en-IN")}
+            </Typography>
+          </Box>
+        )}
+      </Paper>
+
       {/* ── Portals ── */}
       {openAddEdit && ReactDOM.createPortal(
         <AddEditBudgetItem
@@ -464,6 +551,17 @@ const BudgetOverview = () => {
           month={month}
           existingSalary={budget?.salary ?? 0}
           existingIncome={budget?.income ?? []}
+          onSaved={(b) => setBudget(b)}
+        />,
+        document.getElementById("modal") as HTMLElement
+      )}
+
+      {openMoneyWithMe && ReactDOM.createPortal(
+        <ManageMoneyWithMe
+          isOpen={openMoneyWithMe}
+          closePopup={() => setOpenMoneyWithMe(false)}
+          month={month}
+          existingEntries={budget?.moneyWithMe ?? []}
           onSaved={(b) => setBudget(b)}
         />,
         document.getElementById("modal") as HTMLElement

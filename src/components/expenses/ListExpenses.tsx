@@ -77,6 +77,29 @@ const ListExpenses = () => {
     fetchSummary();
   }, [selectedMonth]);
 
+  const handleExport = async () => {
+    try {
+      const res = await fetch(`http://localhost:3000/expenses/export?month=${selectedMonth}`, {
+        headers: { Authorization: `${token}` },
+      });
+      if (!res.ok) {
+        setIsFailure(true); setFailureMsg("Failed to export expenses");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `expenses-${selectedMonth}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      setIsFailure(true); setFailureMsg("An error occurred while exporting");
+    }
+  };
+
   const handleDelete = async () => {
     try {
       const res = await fetch(`http://localhost:3000/expenses/${deletingId}`, {
@@ -120,6 +143,13 @@ const ListExpenses = () => {
             "&:hover": { border: "1px solid rgba(255,255,255,0.35)", backgroundColor: "rgba(255,255,255,0.05)" } }}
         >
           {showSummary ? "Hide Summary" : "Show Summary"}
+        </Button>
+        <Button
+          onClick={handleExport}
+          sx={{ color: "rgba(255,255,255,0.7)", border: "1px solid rgba(255,255,255,0.15)", fontSize: "13px",
+            "&:hover": { border: "1px solid rgba(255,255,255,0.35)", backgroundColor: "rgba(255,255,255,0.05)" } }}
+        >
+          Download Excel
         </Button>
         <Typography sx={{ color: "rgba(255,255,255,0.6)", ml: "auto", fontSize: 14 }}>
           Month Total: <span style={{ color: "white", fontWeight: 700 }}>₹{total.toLocaleString("en-IN")}</span>
